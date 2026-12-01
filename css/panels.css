@@ -1,0 +1,690 @@
+/* ==========================================================================
+   BEYOND THE ALARM — Architectural Editorial Drawers & Panels
+   ========================================================================== */
+
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: rgba(24, 24, 28, 0.24);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  animation: fadeIn 0.22s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.editorial-drawer {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  bottom: 16px;
+  width: min(430px, calc(100vw - 32px));
+  z-index: 50;
+  border-radius: var(--radius-lg);
+  background: var(--surface-panel);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid var(--warm-brown-line);
+  box-shadow: var(--shadow-float);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: drawerSlideIn 0.3s var(--ease-dreamy);
+}
+
+.editorial-drawer.wide {
+  width: min(600px, calc(100vw - 32px));
+}
+
+@keyframes drawerSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--warm-brown-line);
+}
+
+.drawer-kicker {
+  display: block;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--warm-brown-muted);
+  margin-bottom: 2px;
+}
+
+.drawer-header h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.drawer-close {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--warm-brown-line);
+  border-radius: var(--radius-xs);
+  background: transparent;
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background var(--transition-ui), border-color var(--transition-ui);
+}
+
+.drawer-close:hover {
+  background: rgba(46, 42, 38, 0.08);
+  border-color: rgba(46, 42, 38, 0.25);
+}
+
+.drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.drawer-intro {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--warm-brown-soft);
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field-label {
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--warm-brown-soft);
+}
+
+.text-input,
+.text-area {
+  width: 100%;
+  border: 1px solid var(--warm-brown-line);
+  border-radius: var(--radius-sm);
+  background: var(--soft-white);
+  padding: 9px 12px;
+  font-size: 0.86rem;
+  outline: none;
+  transition: border-color var(--transition-ui);
+}
+
+.text-input:focus,
+.text-area:focus {
+  border-color: var(--warm-brown);
+}
+
+/* ==========================================================================
+   Buttons & Switches (Clean Subtle Rectangles)
+   ========================================================================== */
+
+.pill-btn {
+  border: 1px solid var(--warm-brown-line);
+  border-radius: var(--radius-sm);
+  padding: 9px 16px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--soft-white);
+  cursor: pointer;
+  transition: background var(--transition-ui), border-color var(--transition-ui);
+}
+
+.pill-btn:hover {
+  background: var(--cream);
+  border-color: rgba(46, 42, 38, 0.25);
+}
+
+.pill-btn.primary {
+  background: var(--warm-brown);
+  color: var(--soft-white);
+  border-color: var(--warm-brown);
+}
+
+.pill-btn.primary:hover {
+  background: #1f1c19;
+}
+
+.pill-btn.danger {
+  color: #7d3632;
+  border-color: rgba(125, 54, 50, 0.25);
+  background: rgba(216, 197, 192, 0.2);
+}
+
+.drawer-footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 6px;
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.switch-row input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.switch-track {
+  position: relative;
+  width: 42px;
+  height: 22px;
+  border-radius: 4px;
+  background: rgba(46, 42, 38, 0.18);
+  transition: background 0.24s ease;
+  flex-shrink: 0;
+}
+
+.switch-track::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  background: var(--soft-white);
+  box-shadow: 0 1px 4px rgba(32, 28, 24, 0.18);
+  transition: transform 0.24s var(--ease-dreamy);
+}
+
+.switch-row input:checked + .switch-track {
+  background: var(--warm-brown);
+}
+
+.switch-row input:checked + .switch-track::after {
+  transform: translateX(20px);
+}
+
+/* ==========================================================================
+   Alarm Settings Controls
+   ========================================================================== */
+
+.alarm-hero-card {
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--soft-white);
+  border: 1px solid var(--warm-brown-line);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.alarm-time-inputs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.time-step-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.step-btn {
+  width: 36px;
+  height: 20px;
+  border: 1px solid var(--warm-brown-line);
+  border-radius: var(--radius-xs);
+  background: var(--warm-ivory);
+  font-size: 0.6rem;
+  cursor: pointer;
+}
+
+.step-btn:hover {
+  background: var(--cream);
+}
+
+.time-step-group input {
+  width: 62px;
+  border: 1px solid var(--warm-brown-line);
+  border-radius: var(--radius-sm);
+  background: var(--warm-ivory);
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 2.15rem;
+  font-weight: 600;
+  padding: 3px 0;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.time-step-group input::-webkit-inner-spin-button,
+.time-step-group input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+}
+
+.time-colon {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 600;
+  opacity: 0.5;
+}
+
+.ampm-toggle {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-left: 4px;
+}
+
+.ampm-btn {
+  border: 1px solid var(--warm-brown-line);
+  background: var(--warm-ivory);
+  border-radius: var(--radius-xs);
+  padding: 4px 9px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ampm-btn.is-active {
+  background: var(--warm-brown);
+  color: var(--soft-white);
+  border-color: var(--warm-brown);
+}
+
+.days-row,
+.timer-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.day-chip {
+  flex: 1;
+  min-width: 40px;
+  border: 1px solid var(--warm-brown-line);
+  background: var(--soft-white);
+  border-radius: var(--radius-xs);
+  padding: 6px 5px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition-ui), border-color var(--transition-ui);
+}
+
+.day-chip.is-active {
+  background: var(--warm-brown);
+  color: var(--soft-white);
+  border-color: var(--warm-brown);
+}
+
+.sound-grid,
+.personality-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.choice-card,
+.personality-card {
+  text-align: left;
+  border: 1px solid var(--warm-brown-line);
+  border-radius: var(--radius-sm);
+  background: var(--soft-white);
+  padding: 10px 12px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: border-color var(--transition-ui), background var(--transition-ui);
+}
+
+.choice-card:hover,
+.personality-card:hover {
+  background: var(--warm-ivory);
+  border-color: rgba(46, 42, 38, 0.28);
+}
+
+.choice-card strong {
+  font-size: 0.8rem;
+}
+
+.choice-card span {
+  font-size: 0.71rem;
+  color: var(--warm-brown-soft);
+}
+
+.choice-card.is-active,
+.personality-card.is-active {
+  border-color: var(--warm-brown);
+  background: var(--cream);
+}
+
+.p-badge {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.61rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  padding: 2px 7px;
+  border-radius: var(--radius-xs);
+  background: rgba(46, 42, 38, 0.08);
+  margin-bottom: 3px;
+}
+
+.personality-card.is-active .p-badge {
+  background: var(--warm-brown);
+  color: var(--soft-white);
+}
+
+.personality-card p {
+  margin: 0;
+  font-size: 0.73rem;
+  line-height: 1.4;
+  color: var(--warm-brown-soft);
+}
+
+/* ==========================================================================
+   Morning Collection Scrapbook
+   ========================================================================== */
+
+.collection-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--cream);
+  font-size: 0.79rem;
+  font-weight: 600;
+}
+
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.morning-card-tile {
+  position: relative;
+  border-radius: var(--radius-md);
+  padding: 15px;
+  min-height: 154px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid var(--warm-brown-line);
+  box-shadow: var(--shadow-soft);
+  transition: transform 0.28s var(--ease-dreamy);
+}
+
+.morning-card-tile.is-unlocked:hover {
+  transform: translateY(-2px);
+}
+
+.morning-card-tile.is-just-unlocked {
+  animation: cardUnlockPop 0.55s var(--ease-dreamy);
+}
+
+@keyframes cardUnlockPop {
+  0% { transform: scale(0.95); opacity: 0.5; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.morning-card-tile.is-locked {
+  background: rgba(234, 227, 213, 0.45) !important;
+  border: 1px dashed rgba(46, 42, 38, 0.22);
+  box-shadow: none;
+  color: var(--warm-brown-muted);
+}
+
+.card-art-orb {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  background: rgba(255, 253, 248, 0.75);
+  border: 1px solid var(--warm-brown-line);
+}
+
+.card-tile-title {
+  margin: 10px 0 3px;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.card-tile-desc {
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.4;
+  opacity: 0.82;
+}
+
+.card-stamp {
+  margin-top: 10px;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+
+/* ==========================================================================
+   Morning Journal & Calendar Strip
+   ========================================================================== */
+
+.journal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: var(--soft-white);
+  border: 1px solid var(--warm-brown-line);
+}
+
+.mood-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.mood-chip {
+  border: 1px solid var(--warm-brown-line);
+  background: var(--warm-ivory);
+  border-radius: var(--radius-xs);
+  padding: 5px 10px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mood-chip.is-active {
+  background: var(--warm-brown);
+  color: var(--soft-white);
+  border-color: var(--warm-brown);
+}
+
+.journal-history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.journal-month-label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--warm-brown-soft);
+}
+
+.journal-calendar-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.cal-day-pill {
+  padding: 5px 2px;
+  border-radius: var(--radius-xs);
+  text-align: center;
+  font-size: 0.7rem;
+  background: rgba(234, 227, 213, 0.45);
+  color: var(--warm-brown-soft);
+}
+
+.cal-day-pill.has-entry {
+  background: var(--warm-brown);
+  color: var(--soft-white);
+  font-weight: 600;
+}
+
+.cal-day-pill.is-today {
+  outline: 1px solid var(--warm-brown);
+}
+
+.journal-entries {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.journal-entry-card {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--soft-white);
+  border: 1px solid var(--warm-brown-line);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.journal-entry-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.73rem;
+  color: var(--warm-brown-soft);
+}
+
+.journal-entry-mood {
+  font-weight: 700;
+  color: var(--warm-brown);
+}
+
+.journal-entry-note {
+  margin: 0;
+  font-size: 0.83rem;
+  line-height: 1.45;
+}
+
+.empty-state-note {
+  margin: 0;
+  padding: 16px;
+  text-align: center;
+  border-radius: var(--radius-sm);
+  background: rgba(234, 227, 213, 0.35);
+  font-size: 0.8rem;
+  color: var(--warm-brown-soft);
+}
+
+/* ==========================================================================
+   Bedtime & Settings
+   ========================================================================== */
+
+.bedtime-preview-box {
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: var(--night-navy);
+  color: var(--soft-white);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.bedtime-preview-box .field-label {
+  color: rgba(250, 248, 243, 0.65);
+}
+
+.bedtime-alarm-readout {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.bedtime-alarm-readout strong {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+}
+
+.bedtime-alarm-readout span {
+  font-size: 0.76rem;
+  opacity: 0.8;
+}
+
+.sleep-timer-status {
+  font-size: 0.78rem;
+  color: var(--warm-brown-soft);
+  padding: 4px 2px 0;
+}
+
+.settings-note {
+  margin: 0;
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  background: rgba(234, 227, 213, 0.5);
+  border: 1px solid var(--warm-brown-line);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--warm-brown-soft);
+}
+
+@media (max-width: 540px) {
+  .editorial-drawer,
+  .editorial-drawer.wide {
+    top: 10px;
+    right: 10px;
+    left: 10px;
+    bottom: 10px;
+    width: auto;
+  }
+
+  .collection-grid,
+  .sound-grid,
+  .personality-grid {
+    grid-template-columns: 1fr;
+  }
+}

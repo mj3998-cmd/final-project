@@ -1,0 +1,814 @@
+/* ==========================================================================
+   BEYOND THE ALARM — 3D WebGL Viewport & Refined Minimalist HUD
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  color: var(--warm-brown);
+  background: #dfd8cc;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+button,
+input,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+/* ==========================================================================
+   Top Editorial HUD (Clean Subtle Rectangles & Hairline Borders)
+   ========================================================================== */
+
+.top-hud {
+  position: fixed;
+  top: 16px;
+  left: 20px;
+  right: 20px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.top-hud > * {
+  pointer-events: auto;
+}
+
+.brand-cluster {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--warm-brown-line);
+  background: var(--surface-pill);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  padding: 7px 13px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  box-shadow: var(--shadow-soft);
+  transition: background var(--transition-ui), border-color var(--transition-ui);
+}
+
+.brand-title:hover {
+  background: var(--surface-pill-hover);
+  border-color: rgba(46, 42, 38, 0.25);
+}
+
+.brand-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--warm-brown);
+  opacity: 0.72;
+}
+
+.ambient-badge {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-pill);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--warm-brown-line);
+  color: var(--warm-brown-soft);
+  transition: background 0.5s ease, color 0.5s ease;
+}
+
+.hud-center-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hud-clock-pill,
+.hud-alarm-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-pill);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--warm-brown-line);
+  box-shadow: var(--shadow-soft);
+  font-size: 0.78rem;
+}
+
+.hud-time {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+}
+
+.hud-period {
+  font-size: 0.68rem;
+  font-weight: 600;
+  opacity: 0.65;
+}
+
+.hud-sep {
+  opacity: 0.3;
+}
+
+.hud-date {
+  opacity: 0.75;
+  font-weight: 500;
+}
+
+.hud-alarm-pill {
+  cursor: pointer;
+  transition: background var(--transition-ui), border-color var(--transition-ui);
+}
+
+.hud-alarm-pill:hover {
+  background: var(--surface-pill-hover);
+  border-color: rgba(46, 42, 38, 0.25);
+}
+
+.icon-bell {
+  width: 13px;
+  height: 13px;
+  opacity: 0.7;
+}
+
+.alarm-state-dot {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  background: rgba(46, 42, 38, 0.08);
+  color: var(--warm-brown-soft);
+}
+
+.alarm-state-dot.is-on {
+  background: var(--warm-brown);
+  color: var(--soft-white);
+}
+
+.main-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-pill);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--warm-brown-line);
+  box-shadow: var(--shadow-soft);
+}
+
+.nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: transparent;
+  padding: 6px 11px;
+  border-radius: var(--radius-xs);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background var(--transition-ui), color var(--transition-ui);
+}
+
+.nav-pill:hover {
+  background: rgba(46, 42, 38, 0.07);
+}
+
+.nav-pill.is-active {
+  background: var(--warm-brown);
+  color: var(--soft-white);
+}
+
+.nav-pill.icon-only {
+  padding: 6px 8px;
+}
+
+.nav-pill svg {
+  width: 14px;
+  height: 14px;
+}
+
+.nav-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--radius-xs);
+  font-size: 0.64rem;
+  background: rgba(46, 42, 38, 0.12);
+  color: inherit;
+}
+
+.nav-pill.is-active .nav-count {
+  background: rgba(250, 248, 243, 0.2);
+}
+
+/* Night Mode HUD Harmony */
+body.state-night .brand-title,
+body.state-night .hud-clock-pill,
+body.state-night .hud-alarm-pill,
+body.state-night .main-nav,
+body.state-night .quick-pill,
+body.state-night .weather-bar,
+body.state-night .camera-pills,
+body.state-night .ambient-badge {
+  background: rgba(28, 31, 42, 0.76);
+  border-color: rgba(235, 232, 226, 0.14);
+  color: #edeae4;
+}
+
+body.state-night .nav-pill.is-active,
+body.state-night .weather-chip.is-active,
+body.state-night .cam-pill.is-active {
+  background: #e8e3d9;
+  color: #1f222d;
+}
+
+body.state-night .nav-pill:hover,
+body.state-night .weather-chip:hover,
+body.state-night .cam-pill:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+body.state-night .alarm-state-dot {
+  background: rgba(255, 255, 255, 0.12);
+  color: #edeae4;
+}
+
+body.state-night .alarm-state-dot.is-on {
+  background: #e8e3d9;
+  color: #1f222d;
+}
+
+body.state-night .camera-hint {
+  color: rgba(237, 234, 228, 0.65);
+  text-shadow: none;
+}
+
+/* ==========================================================================
+   3D WebGL Bedroom Canvas Stage
+   ========================================================================== */
+
+.bedroom-stage {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+#bedroom-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+  touch-action: none;
+  cursor: grab;
+}
+
+.hover-hint-pill {
+  position: fixed;
+  bottom: 64px;
+  left: 50%;
+  transform: translate(-50%, 4px);
+  z-index: 32;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(248, 245, 239, 0.88);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--warm-brown-line);
+  box-shadow: var(--shadow-soft);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.hover-hint-pill.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.pillow-whisper {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translate(-50%, 6px);
+  padding: 9px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-panel);
+  backdrop-filter: blur(14px);
+  color: var(--warm-brown);
+  font-size: 0.8rem;
+  font-weight: 500;
+  box-shadow: var(--shadow-float);
+  border: 1px solid var(--warm-brown-line);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 34;
+  transition: opacity 0.3s ease, transform 0.3s var(--ease-dreamy);
+}
+
+.pillow-whisper.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ==========================================================================
+   Bottom Quick Controls, Weather & Camera Presets
+   ========================================================================== */
+
+.room-quick-bar {
+  position: fixed;
+  left: 20px;
+  bottom: 18px;
+  z-index: 35;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.quick-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--warm-brown-line);
+  background: var(--surface-pill);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.74rem;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: var(--shadow-soft);
+  transition: background var(--transition-ui), border-color var(--transition-ui);
+}
+
+.quick-pill:hover {
+  background: var(--surface-pill-hover);
+  border-color: rgba(46, 42, 38, 0.25);
+}
+
+.quick-pill.is-active {
+  background: var(--night-navy);
+  color: var(--soft-white);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.quick-icon {
+  font-size: 0.78rem;
+  opacity: 0.72;
+}
+
+.weather-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-pill);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--warm-brown-line);
+  box-shadow: var(--shadow-soft);
+}
+
+.weather-chip {
+  border: none;
+  background: transparent;
+  padding: 5px 9px;
+  border-radius: var(--radius-xs);
+  font-size: 0.71rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--transition-ui);
+}
+
+.weather-chip:hover {
+  background: rgba(46, 42, 38, 0.07);
+}
+
+.weather-chip.is-active {
+  background: var(--warm-brown);
+  color: var(--soft-white);
+}
+
+.camera-preset-bar {
+  position: fixed;
+  right: 20px;
+  bottom: 18px;
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.camera-hint {
+  font-size: 0.67rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: rgba(46, 42, 38, 0.68);
+  text-shadow: 0 1px 4px rgba(255, 253, 248, 0.6);
+}
+
+.camera-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-pill);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--warm-brown-line);
+  box-shadow: var(--shadow-soft);
+}
+
+.cam-pill {
+  border: none;
+  background: transparent;
+  padding: 5px 10px;
+  border-radius: var(--radius-xs);
+  font-size: 0.72rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--transition-ui);
+}
+
+.cam-pill:hover {
+  background: rgba(46, 42, 38, 0.07);
+}
+
+.cam-pill.is-active {
+  background: var(--warm-brown);
+  color: var(--soft-white);
+}
+
+/* ==========================================================================
+   Sunrise Preview, Wake-up Overlay & Daily Morning Message
+   ========================================================================== */
+
+.sunrise-preview-bar {
+  position: fixed;
+  bottom: 76px;
+  right: 20px;
+  z-index: 38;
+  width: min(390px, calc(100vw - 40px));
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface-panel);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--warm-brown-line);
+  box-shadow: var(--shadow-float);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.preview-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.74rem;
+}
+
+.preview-tag {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 3px 7px;
+  border-radius: var(--radius-xs);
+  background: var(--cream);
+}
+
+.sunrise-preview-bar input[type="range"] {
+  width: 100%;
+  accent-color: var(--warm-brown);
+}
+
+.preview-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.mini-btn {
+  border: 1px solid var(--warm-brown);
+  border-radius: var(--radius-xs);
+  padding: 5px 11px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--warm-brown);
+  color: var(--soft-white);
+  cursor: pointer;
+}
+
+.mini-btn.ghost {
+  background: transparent;
+  color: var(--warm-brown);
+  border-color: var(--warm-brown-line);
+}
+
+.wakeup-overlay {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 36;
+  width: min(440px, 92vw);
+  pointer-events: none;
+}
+
+.wakeup-banner {
+  pointer-events: auto;
+  text-align: center;
+  padding: 18px 22px;
+  border-radius: var(--radius-md);
+  background: var(--surface-panel);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--warm-brown-line);
+  box-shadow: var(--shadow-float);
+  animation: fadeSlideDown 0.45s var(--ease-dreamy);
+}
+
+@keyframes fadeSlideDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.wakeup-personality-tag {
+  display: inline-block;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding: 3px 8px;
+  border-radius: var(--radius-xs);
+  background: var(--cream);
+  color: var(--warm-brown);
+  margin-bottom: 6px;
+}
+
+.wakeup-headline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, 3.6vw, 2.4rem);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: 1.05;
+}
+
+.wakeup-subtext {
+  margin: 6px 0 14px;
+  font-size: 0.83rem;
+  color: var(--warm-brown-soft);
+}
+
+.wakeup-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-snooze,
+.btn-accessible-wake {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--warm-brown-line);
+  border-radius: var(--radius-sm);
+  padding: 9px 16px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition-ui), border-color var(--transition-ui);
+}
+
+.btn-snooze {
+  background: var(--soft-white);
+  color: var(--warm-brown);
+}
+
+.btn-snooze:hover {
+  background: var(--cream);
+}
+
+.snooze-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  border-radius: var(--radius-xs);
+  font-size: 0.68rem;
+  background: var(--warm-brown);
+  color: var(--soft-white);
+}
+
+.btn-accessible-wake {
+  background: var(--warm-brown);
+  border-color: var(--warm-brown);
+  color: var(--soft-white);
+}
+
+.btn-accessible-wake:hover {
+  background: #1f1c19;
+}
+
+.snooze-countdown-pill {
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  padding: 5px 10px;
+  border-radius: var(--radius-xs);
+  background: var(--cream);
+}
+
+.mini-link-btn {
+  border: none;
+  background: transparent;
+  text-decoration: underline;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.morning-message-card {
+  position: fixed;
+  top: 76px;
+  right: 20px;
+  z-index: 38;
+  width: min(330px, 90vw);
+  padding: 20px 20px 18px;
+  border-radius: var(--radius-md);
+  background: var(--surface-panel);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--warm-brown-line);
+  box-shadow: var(--shadow-float);
+  animation: fadeSlideDown 0.45s var(--ease-dreamy);
+}
+
+.card-close-x {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--warm-brown-line);
+  border-radius: var(--radius-xs);
+  background: transparent;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.card-eyebrow {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--warm-brown-soft);
+  margin-bottom: 6px;
+}
+
+.morning-quote {
+  margin: 0 0 14px;
+  font-family: var(--font-display);
+  font-size: 1.38rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.morning-unlocked-chip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+  border-radius: var(--radius-xs);
+  background: var(--cream);
+  font-size: 0.78rem;
+  margin-bottom: 14px;
+}
+
+.morning-card-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ==========================================================================
+   Responsive Adjustments
+   ========================================================================== */
+
+@media (max-width: 960px) {
+  .top-hud {
+    top: 10px;
+    left: 12px;
+    right: 12px;
+    flex-wrap: wrap;
+  }
+
+  .hud-center-status {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .camera-preset-bar {
+    bottom: 64px;
+    right: 12px;
+  }
+}
+
+@media (max-width: 640px) {
+  .brand-cluster .ambient-badge,
+  .camera-hint {
+    display: none;
+  }
+
+  .main-nav {
+    overflow-x: auto;
+    max-width: 100%;
+  }
+
+  .nav-pill {
+    padding: 5px 9px;
+    font-size: 0.71rem;
+  }
+
+  .room-quick-bar {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    justify-content: center;
+  }
+
+  .quick-pill {
+    padding: 6px 9px;
+    font-size: 0.7rem;
+  }
+
+  .weather-chip {
+    font-size: 0.67rem;
+    padding: 4px 6px;
+  }
+
+  .camera-preset-bar {
+    bottom: 96px;
+    right: 50%;
+    transform: translateX(50%);
+  }
+
+  .morning-message-card {
+    right: 5vw;
+    top: auto;
+    bottom: 140px;
+  }
+}
