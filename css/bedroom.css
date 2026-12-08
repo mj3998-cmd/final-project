@@ -461,8 +461,13 @@ body.state-night .hud-action-btn.primary {
 }
 
 @keyframes shinWave {
-  0% { transform: rotate(-14deg); }
-  100% { transform: rotate(15deg); }
+  0% {
+    transform: rotate(-14deg);
+  }
+
+  100% {
+    transform: rotate(15deg);
+  }
 }
 
 .shin-peek-bubble {
