@@ -1,94 +1,91 @@
 /* ==========================================================================
-   BEYOND THE ALARM — Drawers: Alarm, Collection, Journal, Bedtime, Settings
+   SHIN NOHARA'S ALARM — Panels (12H Alarm, Customize, Window, Drawers, Art)
    ========================================================================== */
 
 window.BTA = window.BTA || {};
 
 BTA.Panels = (() => {
-  let activePanelId = null;
-  let selectedMood = 'happy';
-  let justUnlockedCardId = null;
-  let sleepTimerSeconds = 0;
-  let sleepTimerInterval = null;
+  let activePanel = null;
   let getStateFn = null;
   let saveAndSyncFn = null;
-  let actionsFn = {};
+  let onReturnRoomFn = null;
 
-  function init({ getState, saveAndSync, actions }) {
+  function init({ getState, saveAndSync, onReturnRoom } = {}) {
     getStateFn = getState;
     saveAndSyncFn = saveAndSync;
-    actionsFn = actions || {};
+    onReturnRoomFn = onReturnRoom || null;
 
-    bindDrawerNavigation();
-    bindAlarmForm();
-    bindJournalForm();
-    bindBedtimePanel();
-    bindSettingsPanel();
-
+    bindDrawerChrome();
+    bindAlarmPanel();
+    bindCustomizePanel();
+    bindWindowPanel();
+    bindDrawerNotePanel();
+    bindJournalPanel();
     renderAll();
   }
 
   function openPanel(name) {
-    const id = name && name !== 'home' ? `panel-${name}` : null;
     const backdrop = document.getElementById('drawer-backdrop');
+    document.querySelectorAll('.editorial-drawer').forEach((el) => el.classList.add('is-hidden'));
 
-    document.querySelectorAll('.editorial-drawer').forEach((el) => {
-      el.classList.add('is-hidden');
-    });
-
-    document.querySelectorAll('.nav-pill').forEach((pill) => {
-      pill.classList.toggle('is-active', pill.dataset.nav === (name || 'home'));
-    });
-
-    if (!id) {
-      activePanelId = null;
+    if (!name || name === 'home') {
+      activePanel = null;
       if (backdrop) backdrop.classList.add('is-hidden');
+      BTA.Audio.stopPreview();
       return;
     }
 
-    const panel = document.getElementById(id);
+    const panel = document.getElementById(`panel-${name}`);
     if (!panel) return;
-    activePanelId = id;
+    activePanel = name;
     renderAll();
     panel.classList.remove('is-hidden');
     if (backdrop) backdrop.classList.remove('is-hidden');
   }
 
-  function closeDrawer() {
+  function closeAllAndReturn() {
     openPanel('home');
+    if (onReturnRoomFn) onReturnRoomFn();
   }
 
-  function bindDrawerNavigation() {
-    document.querySelectorAll('[data-nav]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        BTA.Audio.unlock();
-        BTA.Audio.playClickChime(659.25);
-        openPanel(btn.dataset.nav);
-      });
-    });
-
-    const brandBtn = document.getElementById('btn-home-brand');
-    if (brandBtn) brandBtn.addEventListener('click', () => openPanel('home'));
-
+  function bindDrawerChrome() {
     const backdrop = document.getElementById('drawer-backdrop');
-    if (backdrop) backdrop.addEventListener('click', closeDrawer);
+    if (backdrop) backdrop.addEventListener('click', closeAllAndReturn);
 
     document.querySelectorAll('[data-close-drawer]').forEach((btn) => {
-      btn.addEventListener('click', closeDrawer);
+      btn.addEventListener('click', closeAllAndReturn);
+    });
+
+    [
+      'btn-close-alarm-panel',
+      'btn-return-from-alarm',
+      'btn-close-window-panel',
+      'btn-return-from-window',
+      'btn-close-drawer-note',
+      'btn-return-from-drawer',
+      'btn-close-journal-panel',
+      'btn-return-from-journal',
+      'btn-close-lower-drawer',
+      'btn-return-from-lower-drawer',
+      'btn-close-wall-art',
+      'btn-return-from-wall-art',
+    ].forEach((id) => {
+      const btn = document.getElementById(id);
+      if (btn) btn.addEventListener('click', closeAllAndReturn);
     });
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && activePanelId) {
-        closeDrawer();
+      if (e.key === 'Escape' && activePanel) {
+        closeAllAndReturn();
       }
     });
   }
 
-  function bindAlarmForm() {
+  function bindAlarmPanel() {
     const hourInput = document.getElementById('alarm-hour');
     const minInput = document.getElementById('alarm-minute');
     const enabledCheck = document.getElementById('alarm-enabled');
-    const labelInput = document.getElementById('alarm-label');
+    const volRange = document.getElementById('setting-volume');
 
     document.querySelectorAll('[data-step]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -98,7 +95,7 @@ BTA.Panels = (() => {
         if (step === 'hour-down') s.alarm.hour = s.alarm.hour <= 1 ? 12 : s.alarm.hour - 1;
         if (step === 'min-up') s.alarm.minute = (s.alarm.minute + 1) % 60;
         if (step === 'min-down') s.alarm.minute = (s.alarm.minute + 59) % 60;
-        BTA.Audio.playClickChime(587.33);
+        BTA.Audio.playClickChime(600);
         saveAndSyncFn();
         renderAlarmPanel();
       });
@@ -128,7 +125,7 @@ BTA.Panels = (() => {
       btn.addEventListener('click', () => {
         const s = getStateFn();
         s.alarm.ampm = btn.dataset.ampm;
-        BTA.Audio.playClickChime(659.25);
+        BTA.Audio.playClickChime(660);
         saveAndSyncFn();
         renderAlarmPanel();
       });
@@ -138,17 +135,9 @@ BTA.Panels = (() => {
       enabledCheck.addEventListener('change', () => {
         const s = getStateFn();
         s.alarm.enabled = enabledCheck.checked;
-        BTA.Audio.playClickChime(enabledCheck.checked ? 783.99 : 440);
+        BTA.Audio.playClickChime(enabledCheck.checked ? 760 : 440);
         saveAndSyncFn();
         renderAlarmPanel();
-      });
-    }
-
-    if (labelInput) {
-      labelInput.addEventListener('input', () => {
-        const s = getStateFn();
-        s.alarm.label = labelInput.value;
-        saveAndSyncFn();
       });
     }
 
@@ -160,7 +149,7 @@ BTA.Panels = (() => {
         if (idx >= 0) s.alarm.days.splice(idx, 1);
         else s.alarm.days.push(day);
         s.alarm.days.sort((a, b) => a - b);
-        BTA.Audio.playClickChime(587.33);
+        BTA.Audio.playClickChime(620);
         saveAndSyncFn();
         renderAlarmPanel();
       });
@@ -171,58 +160,39 @@ BTA.Panels = (() => {
         const s = getStateFn();
         s.alarm.sound = card.dataset.sound;
         BTA.Audio.unlock();
-        BTA.Audio.playAlarmPattern(s.alarm.sound, s.alarm.personality);
+        BTA.Audio.previewAlarmSound(s.alarm.sound);
         saveAndSyncFn();
         renderAlarmPanel();
       });
     });
 
-    document.querySelectorAll('#alarm-personalities .personality-card').forEach((card) => {
-      card.addEventListener('click', () => {
+    if (volRange) {
+      volRange.addEventListener('input', () => {
         const s = getStateFn();
-        s.alarm.personality = card.dataset.personality;
-        BTA.Audio.playClickChime(698.46);
+        const v = parseInt(volRange.value, 10);
+        s.settings.volume = v;
+        BTA.Audio.setVolume(v);
         saveAndSyncFn();
         renderAlarmPanel();
-      });
-    });
-
-    const saveNightBtn = document.getElementById('btn-save-enter-night');
-    if (saveNightBtn) {
-      saveNightBtn.addEventListener('click', () => {
-        const s = getStateFn();
-        s.alarm.enabled = true;
-        s.room.nightMode = true;
-        BTA.Audio.playClickChime(523.25);
-        saveAndSyncFn();
-        closeDrawer();
-      });
-    }
-
-    const previewBtn = document.getElementById('btn-drawer-preview-sunrise');
-    if (previewBtn) {
-      previewBtn.addEventListener('click', () => {
-        closeDrawer();
-        if (actionsFn.startSunrisePreview) actionsFn.startSunrisePreview();
       });
     }
   }
 
   function renderAlarmPanel() {
     const s = getStateFn();
-    const { alarm } = s;
+    const { alarm, settings } = s;
 
     const hourInput = document.getElementById('alarm-hour');
     const minInput = document.getElementById('alarm-minute');
     const enabledCheck = document.getElementById('alarm-enabled');
-    const labelInput = document.getElementById('alarm-label');
+    const volRange = document.getElementById('setting-volume');
+    const volPct = document.getElementById('volume-pct');
 
-    if (hourInput) hourInput.value = alarm.hour;
+    if (hourInput) hourInput.value = String(alarm.hour);
     if (minInput) minInput.value = String(alarm.minute).padStart(2, '0');
     if (enabledCheck) enabledCheck.checked = alarm.enabled;
-    if (labelInput && document.activeElement !== labelInput) {
-      labelInput.value = alarm.label || '';
-    }
+    if (volRange) volRange.value = String(settings.volume);
+    if (volPct) volPct.textContent = `${settings.volume}%`;
 
     document.querySelectorAll('.ampm-btn').forEach((btn) => {
       btn.classList.toggle('is-active', btn.dataset.ampm === alarm.ampm);
@@ -234,328 +204,285 @@ BTA.Panels = (() => {
     document.querySelectorAll('#alarm-sounds .choice-card').forEach((card) => {
       card.classList.toggle('is-active', card.dataset.sound === alarm.sound);
     });
-    document.querySelectorAll('#alarm-personalities .personality-card').forEach((card) => {
-      card.classList.toggle('is-active', card.dataset.personality === alarm.personality);
-    });
   }
 
-  function renderCollectionPanel() {
-    const s = getStateFn();
-    const grid = document.getElementById('collection-grid');
-    const stats = document.getElementById('collection-stats');
-    const navCount = document.getElementById('nav-collection-count');
-    const cards = BTA.Storage.MORNING_CARDS;
-    const unlockedMap = s.collection.unlocked || {};
-    const unlockedCount = Object.keys(unlockedMap).filter((id) => cards.some((c) => c.id === id)).length;
-
-    if (navCount) navCount.textContent = String(unlockedCount);
-    if (stats) {
-      stats.innerHTML = `<span>Collected Morning Cards</span><span>${unlockedCount} / ${cards.length}</span>`;
-    }
-    if (!grid) return;
-
-    grid.innerHTML = cards
-      .map((card) => {
-        const entry = unlockedMap[card.id];
-        const isUnlocked = Boolean(entry);
-        const justClass = justUnlockedCardId === card.id ? 'is-just-unlocked' : '';
-        if (isUnlocked) {
-          return `
-            <article class="morning-card-tile is-unlocked ${justClass}" style="background: ${card.gradient}">
-              <div>
-                <div class="card-art-orb">${card.icon}</div>
-                <h3 class="card-tile-title">${card.title}</h3>
-                <p class="card-tile-desc">${card.desc}</p>
-              </div>
-              <div class="card-stamp">Unlocked · ${entry.date}</div>
-            </article>
-          `;
-        }
-        return `
-          <article class="morning-card-tile is-locked">
-            <div>
-              <div class="card-art-orb">?</div>
-              <h3 class="card-tile-title">${card.title}</h3>
-              <p class="card-tile-desc">Pull away your morning blanket to unlock this card.</p>
-            </div>
-            <div class="card-stamp">Locked</div>
-          </article>
-        `;
-      })
-      .join('');
-  }
-
-  function markJustUnlocked(cardId) {
-    justUnlockedCardId = cardId;
-    renderCollectionPanel();
-  }
-
-  function bindJournalForm() {
-    document.querySelectorAll('#journal-moods .mood-chip').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        selectedMood = chip.dataset.mood;
-        document.querySelectorAll('#journal-moods .mood-chip').forEach((c) => {
-          c.classList.toggle('is-active', c === chip);
-        });
-        BTA.Audio.playClickChime(659.25);
-      });
-    });
-
-    const form = document.getElementById('journal-form');
-    const noteEl = document.getElementById('journal-note');
-    if (form) {
-      form.addEventListener('submit', (e) => {
-        e.preventDefault();
+  function bindCustomizePanel() {
+    document.querySelectorAll('#custom-bed-designs [data-bed-design]').forEach((btn) => {
+      btn.addEventListener('click', () => {
         const s = getStateFn();
-        const now = new Date();
-        const noteText = noteEl ? noteEl.value.trim() : '';
-        s.journal.unshift({
-          id: `j_${Date.now()}`,
-          date: BTA.Storage.getTodayKey(now),
-          timeLabel: now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
-          mood: selectedMood,
-          note: noteText || 'Quiet morning check-in.',
-        });
-        if (noteEl) noteEl.value = '';
-        BTA.Audio.playSuccessMorning();
+        s.customization.bedDesign = btn.dataset.bedDesign;
+        BTA.Audio.playClickChime(660);
         saveAndSyncFn();
-        renderJournalPanel();
+        renderCustomizePanel();
+      });
+    });
+
+    const resetBtn = document.getElementById('btn-reset-custom');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        const s = getStateFn();
+        BTA.Storage.resetCustomization(s);
+        BTA.Audio.playClickChime(540);
+        saveAndSyncFn();
+        renderCustomizePanel();
       });
     }
+  }
+
+  function renderSwatchGroup(containerId, swatches, activeId, onPick) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    el.innerHTML = '';
+    swatches.forEach((sw) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `swatch-btn${sw.id === activeId ? ' is-active' : ''}`;
+      btn.title = sw.label;
+      btn.setAttribute('aria-label', sw.label);
+      btn.style.background = sw.swatch || sw.id;
+      btn.addEventListener('click', () => onPick(sw.id));
+      el.appendChild(btn);
+    });
+  }
+
+  function renderCustomizePanel() {
+    const s = getStateFn();
+    const c = s.customization;
+
+    document.querySelectorAll('#custom-bed-designs [data-bed-design]').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.bedDesign === c.bedDesign);
+    });
+
+    renderSwatchGroup('swatch-wallpaper', BTA.Storage.WALLPAPER_SWATCHES, c.wallpaperColor, (id) => {
+      s.customization.wallpaperColor = id;
+      BTA.Audio.playClickChime(640);
+      saveAndSyncFn();
+      renderCustomizePanel();
+    });
+
+    renderSwatchGroup('swatch-blanket', BTA.Storage.BLANKET_SWATCHES, c.blanketColor, (id) => {
+      s.customization.blanketColor = id;
+      BTA.Audio.playClickChime(640);
+      saveAndSyncFn();
+      renderCustomizePanel();
+    });
+
+    renderSwatchGroup('swatch-curtain', BTA.Storage.CURTAIN_SWATCHES, c.curtainColor, (id) => {
+      s.customization.curtainColor = id;
+      BTA.Audio.playClickChime(640);
+      saveAndSyncFn();
+      renderCustomizePanel();
+    });
+  }
+
+  function bindWindowPanel() {
+    document.querySelectorAll('#window-weather-grid [data-weather-pick]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const s = getStateFn();
+        s.room.weather = btn.dataset.weatherPick;
+        BTA.Audio.playClickChime(650);
+        saveAndSyncFn();
+        renderWindowPanel();
+      });
+    });
+
+    const curtainToggle = document.getElementById('toggle-curtains');
+    if (curtainToggle) {
+      curtainToggle.addEventListener('change', () => {
+        const s = getStateFn();
+        s.room.curtainsOpen = curtainToggle.checked;
+        BTA.Audio.playClickChime(curtainToggle.checked ? 740 : 520);
+        saveAndSyncFn();
+      });
+    }
+
+    const envToggle = document.getElementById('toggle-env-sound');
+    if (envToggle) {
+      envToggle.addEventListener('change', () => {
+        const s = getStateFn();
+        s.room.envSoundEnabled = envToggle.checked;
+        BTA.Audio.unlock();
+        saveAndSyncFn();
+        renderWindowPanel();
+      });
+    }
+
+    document.querySelectorAll('#env-sound-mode [data-env-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const s = getStateFn();
+        s.room.envSoundMode = btn.dataset.envMode;
+        s.room.envSoundEnabled = true;
+        BTA.Audio.unlock();
+        saveAndSyncFn();
+        renderWindowPanel();
+      });
+    });
+  }
+
+  function renderWindowPanel() {
+    const s = getStateFn();
+    const { room } = s;
+
+    document.querySelectorAll('#window-weather-grid [data-weather-pick]').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.weatherPick === room.weather);
+    });
+    const curtainToggle = document.getElementById('toggle-curtains');
+    if (curtainToggle) curtainToggle.checked = room.curtainsOpen;
+
+    const envToggle = document.getElementById('toggle-env-sound');
+    if (envToggle) envToggle.checked = room.envSoundEnabled;
+
+    document.querySelectorAll('#env-sound-mode [data-env-mode]').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.envMode === (room.envSoundMode || 'weather'));
+    });
+  }
+
+  function bindDrawerNotePanel() {
+    const toggleBtn = document.getElementById('btn-toggle-drawer-open');
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', () => {
+        closeAllAndReturn();
+      });
+    }
+    const openJournalBtn = document.getElementById('btn-open-journal-from-note');
+    if (openJournalBtn) {
+      openJournalBtn.addEventListener('click', () => {
+        BTA.Audio.playClickChime(700);
+        openPanel('journal');
+      });
+    }
+  }
+
+  function formatJournalStamp() {
+    const d = new Date();
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
+
+  function bindJournalPanel() {
+    const form = document.getElementById('journal-composer');
+    if (!form) return;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const titleInput = document.getElementById('journal-new-title');
+      const bodyInput = document.getElementById('journal-new-body');
+      const remCheck = document.getElementById('journal-new-reminder');
+      const title = (titleInput?.value || '').trim();
+      const body = (bodyInput?.value || '').trim();
+      if (!title && !body) return;
+
+      const s = getStateFn();
+      if (!Array.isArray(s.journal)) s.journal = [];
+      s.journal.unshift({
+        id: `note-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        title: title || (remCheck?.checked ? 'Quick Reminder' : 'Bedroom Note'),
+        body,
+        isReminder: Boolean(remCheck?.checked),
+        done: false,
+        updatedAt: formatJournalStamp(),
+      });
+      if (titleInput) titleInput.value = '';
+      if (bodyInput) bodyInput.value = '';
+      if (remCheck) remCheck.checked = false;
+
+      BTA.Audio.playClickChime(740);
+      saveAndSyncFn();
+      renderJournalPanel();
+    });
   }
 
   function renderJournalPanel() {
+    const listEl = document.getElementById('journal-entries-list');
+    if (!listEl) return;
     const s = getStateFn();
-    const strip = document.getElementById('journal-calendar-strip');
-    const list = document.getElementById('journal-entries');
-    const monthLabel = document.getElementById('journal-month-label');
-    const now = new Date();
+    const entries = Array.isArray(s.journal) ? s.journal : [];
+    listEl.innerHTML = '';
 
-    if (monthLabel) {
-      monthLabel.textContent = now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-    }
+    entries.forEach((entry) => {
+      const card = document.createElement('div');
+      card.className = `journal-entry-card${entry.done ? ' is-done' : ''}`;
 
-    const entryDates = new Set(s.journal.map((item) => item.date));
-    const todayKey = BTA.Storage.getTodayKey(now);
+      const topRow = document.createElement('div');
+      topRow.className = 'journal-entry-top';
 
-    if (strip) {
-      const daysHtml = [];
-      for (let offset = 13; offset >= 0; offset--) {
-        const d = new Date(now);
-        d.setDate(now.getDate() - offset);
-        const key = BTA.Storage.getTodayKey(d);
-        const has = entryDates.has(key) ? 'has-entry' : '';
-        const isToday = key === todayKey ? 'is-today' : '';
-        daysHtml.push(`<div class="cal-day-pill ${has} ${isToday}" title="${key}">${d.getDate()}</div>`);
-      }
-      strip.innerHTML = daysHtml.join('');
-    }
-
-    if (!list) return;
-    if (s.journal.length === 0) {
-      list.innerHTML = `<p class="empty-state-note">No morning entries yet. Select a mood above to capture how today begins.</p>`;
-      return;
-    }
-
-    const moodLabels = {
-      happy: '☀ Happy',
-      sleepy: '☁ Sleepy',
-      exhausted: '☾ Exhausted',
-      excited: '✦ Excited',
-      neutral: '○ Neutral',
-    };
-
-    list.innerHTML = s.journal
-      .map((entry) => {
-        const safeNote = escapeHtml(entry.note);
-        return `
-          <article class="journal-entry-card">
-            <div class="journal-entry-top">
-              <span class="journal-entry-mood">${moodLabels[entry.mood] || entry.mood}</span>
-              <span>${entry.date} · ${entry.timeLabel}</span>
-            </div>
-            <p class="journal-entry-note">${safeNote}</p>
-          </article>
-        `;
-      })
-      .join('');
-  }
-
-  function bindBedtimePanel() {
-    document.querySelectorAll('#bedtime-sounds .choice-card').forEach((card) => {
-      card.addEventListener('click', () => {
-        const type = card.dataset.ambient;
-        BTA.Audio.unlock();
-        BTA.Audio.startAmbient(type);
-        renderBedtimePanel();
+      const titleEl = document.createElement('input');
+      titleEl.type = 'text';
+      titleEl.className = 'journal-entry-title';
+      titleEl.value = entry.title || '';
+      titleEl.placeholder = 'Note title…';
+      titleEl.addEventListener('input', () => {
+        entry.title = titleEl.value;
+        entry.updatedAt = formatJournalStamp();
+        BTA.Storage.save(s);
       });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'journal-del-btn';
+      delBtn.textContent = 'Delete';
+      delBtn.addEventListener('click', () => {
+        s.journal = s.journal.filter((item) => item.id !== entry.id);
+        BTA.Audio.playClickChime(460);
+        saveAndSyncFn();
+        renderJournalPanel();
+      });
+
+      topRow.appendChild(titleEl);
+      topRow.appendChild(delBtn);
+
+      const bodyEl = document.createElement('textarea');
+      bodyEl.className = 'journal-entry-body';
+      bodyEl.rows = 2;
+      bodyEl.value = entry.body || '';
+      bodyEl.placeholder = 'Write here…';
+      bodyEl.addEventListener('input', () => {
+        entry.body = bodyEl.value;
+        entry.updatedAt = formatJournalStamp();
+        BTA.Storage.save(s);
+      });
+
+      const metaRow = document.createElement('div');
+      metaRow.className = 'journal-entry-meta';
+
+      const doneLabel = document.createElement('label');
+      doneLabel.className = 'journal-reminder-toggle';
+      const doneCheck = document.createElement('input');
+      doneCheck.type = 'checkbox';
+      doneCheck.checked = Boolean(entry.done);
+      doneCheck.addEventListener('change', () => {
+        entry.done = doneCheck.checked;
+        card.classList.toggle('is-done', entry.done);
+        BTA.Audio.playClickChime(entry.done ? 780 : 580);
+        BTA.Storage.save(s);
+      });
+      const doneSpan = document.createElement('span');
+      doneSpan.textContent = entry.isReminder ? 'Reminder done' : 'Pin / Done';
+      doneLabel.appendChild(doneCheck);
+      doneLabel.appendChild(doneSpan);
+
+      const dateSpan = document.createElement('span');
+      dateSpan.textContent = entry.updatedAt || 'Saved';
+
+      metaRow.appendChild(doneLabel);
+      metaRow.appendChild(dateSpan);
+
+      card.appendChild(topRow);
+      card.appendChild(bodyEl);
+      card.appendChild(metaRow);
+      listEl.appendChild(card);
     });
-
-    document.querySelectorAll('#sleep-timer-chips .day-chip').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        const mins = parseInt(chip.dataset.minutes, 10);
-        startSleepTimer(mins);
-        renderBedtimePanel();
-      });
-    });
-
-    const startBtn = document.getElementById('btn-start-bedtime');
-    if (startBtn) {
-      startBtn.addEventListener('click', () => {
-        const s = getStateFn();
-        BTA.Audio.unlock();
-        s.room.nightMode = true;
-        s.room.lampOn = false;
-        s.room.curtainsOpen = false;
-        if (BTA.Audio.getActiveAmbient() === 'off') {
-          BTA.Audio.startAmbient('rain');
-        }
-        if (sleepTimerSeconds <= 0) {
-          startSleepTimer(30);
-        }
-        saveAndSyncFn();
-        renderBedtimePanel();
-        closeDrawer();
-      });
-    }
-
-    const stopBtn = document.getElementById('btn-stop-bedtime');
-    if (stopBtn) {
-      stopBtn.addEventListener('click', () => {
-        const s = getStateFn();
-        s.room.nightMode = false;
-        s.room.curtainsOpen = true;
-        BTA.Audio.stopAmbient();
-        startSleepTimer(0);
-        saveAndSyncFn();
-        renderBedtimePanel();
-      });
-    }
-  }
-
-  function startSleepTimer(minutes) {
-    if (sleepTimerInterval) {
-      clearInterval(sleepTimerInterval);
-      sleepTimerInterval = null;
-    }
-    sleepTimerSeconds = minutes > 0 ? minutes * 60 : 0;
-    updateSleepTimerLabel();
-    if (sleepTimerSeconds <= 0) return;
-
-    sleepTimerInterval = window.setInterval(() => {
-      sleepTimerSeconds -= 1;
-      updateSleepTimerLabel();
-      if (sleepTimerSeconds <= 0) {
-        clearInterval(sleepTimerInterval);
-        sleepTimerInterval = null;
-        BTA.Audio.stopAmbient();
-        renderBedtimePanel();
-      }
-    }, 1000);
-  }
-
-  function updateSleepTimerLabel() {
-    const status = document.getElementById('sleep-timer-status');
-    if (!status) return;
-    if (sleepTimerSeconds <= 0) {
-      status.textContent = 'No timer running';
-      return;
-    }
-    const mm = String(Math.floor(sleepTimerSeconds / 60)).padStart(2, '0');
-    const ss = String(sleepTimerSeconds % 60).padStart(2, '0');
-    status.textContent = `Fading into quiet in ${mm}:${ss}`;
-  }
-
-  function renderBedtimePanel() {
-    const s = getStateFn();
-    const { alarm } = s;
-    const tEl = document.getElementById('bedtime-alarm-time');
-    const mEl = document.getElementById('bedtime-alarm-meta');
-    const p = BTA.Storage.PERSONALITIES[alarm.personality];
-    if (tEl) tEl.textContent = `${alarm.hour}:${String(alarm.minute).padStart(2, '0')} ${alarm.ampm}`;
-    if (mEl) mEl.textContent = `${p ? p.name : 'Gentle Wake Up'} · ${alarm.enabled ? 'Active' : 'Off'}`;
-
-    const activeAmb = BTA.Audio.getActiveAmbient();
-    document.querySelectorAll('#bedtime-sounds .choice-card').forEach((c) => {
-      c.classList.toggle('is-active', c.dataset.ambient === activeAmb);
-    });
-    updateSleepTimerLabel();
-  }
-
-  function bindSettingsPanel() {
-    const check24 = document.getElementById('setting-24h');
-    const volRange = document.getElementById('setting-volume');
-    const volPct = document.getElementById('volume-pct');
-
-    if (check24) {
-      check24.addEventListener('change', () => {
-        const s = getStateFn();
-        s.settings.use24h = check24.checked;
-        saveAndSyncFn();
-      });
-    }
-
-    if (volRange) {
-      volRange.addEventListener('input', () => {
-        const s = getStateFn();
-        const v = parseInt(volRange.value, 10);
-        s.settings.volume = v;
-        if (volPct) volPct.textContent = `${v}%`;
-        BTA.Audio.setVolume(v);
-        saveAndSyncFn();
-      });
-    }
-
-    const testAudioBtn = document.getElementById('btn-test-sound-audio');
-    if (testAudioBtn) {
-      testAudioBtn.addEventListener('click', () => {
-        const s = getStateFn();
-        BTA.Audio.unlock();
-        BTA.Audio.playAlarmPattern(s.alarm.sound, s.alarm.personality);
-      });
-    }
-
-    const resetBtn = document.getElementById('btn-reset-data');
-    if (resetBtn) {
-      resetBtn.addEventListener('click', () => {
-        if (actionsFn.resetAllData) actionsFn.resetAllData();
-      });
-    }
-  }
-
-  function renderSettingsPanel() {
-    const s = getStateFn();
-    const check24 = document.getElementById('setting-24h');
-    const volRange = document.getElementById('setting-volume');
-    const volPct = document.getElementById('volume-pct');
-
-    if (check24) check24.checked = s.settings.use24h;
-    if (volRange) volRange.value = s.settings.volume;
-    if (volPct) volPct.textContent = `${s.settings.volume}%`;
   }
 
   function renderAll() {
     renderAlarmPanel();
-    renderCollectionPanel();
+    renderCustomizePanel();
+    renderWindowPanel();
     renderJournalPanel();
-    renderBedtimePanel();
-    renderSettingsPanel();
-  }
-
-  function escapeHtml(str) {
-    return str
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
   }
 
   return {
     init,
     openPanel,
-    closeDrawer,
+    closeAllAndReturn,
     renderAll,
-    markJustUnlocked,
   };
 })();
-

@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BEYOND THE ALARM — Photorealistic 3D Bedroom Experience</title>
+  <title>Shin Nohara’s Alarm</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="css/tokens.css" />
@@ -22,167 +22,150 @@
     }
   </script>
 </head>
-<body class="state-day" data-weather="sunny" data-curtains="open" data-lamp="off">
-  <!-- Subtle Floating Editorial Top HUD -->
+<body class="state-day">
+  <!-- Minimalist Top Bar -->
   <header class="top-hud" role="banner">
     <div class="brand-cluster">
-      <button type="button" class="brand-title" id="btn-home-brand" aria-label="Beyond the Alarm Home">
+      <button type="button" class="brand-title" id="btn-home-brand" title="Return to bedroom view">
         <span class="brand-dot" aria-hidden="true"></span>
-        <span>BEYOND THE ALARM</span>
+        <span>SHIN NOHARA’S ALARM</span>
       </button>
-      <span class="ambient-badge" id="ambient-status-badge">Morning Light</span>
-    </div>
-
-    <div class="hud-center-status" aria-live="polite">
-      <div class="hud-clock-pill">
-        <span class="hud-time" id="hud-time">08:55</span>
-        <span class="hud-period" id="hud-period">PM</span>
+      <div class="hud-clock-pill" aria-live="polite">
+        <span class="hud-time" id="hud-time">07:30</span>
+        <span class="hud-period" id="hud-period">AM</span>
         <span class="hud-sep" aria-hidden="true">·</span>
-        <span class="hud-date" id="hud-date">Mon, Nov 30</span>
+        <span class="hud-date" id="hud-date">Sun, Dec 6</span>
       </div>
-      <button type="button" class="hud-alarm-pill" id="hud-alarm-pill" title="Open alarm settings">
-        <svg class="icon-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-        </svg>
+      <button type="button" class="hud-alarm-pill" id="hud-alarm-pill" title="Click to open Action Kamen clock settings">
+        <span class="alarm-state-dot" id="hud-alarm-state">Inactive</span>
         <span id="hud-alarm-text">7:30 AM</span>
-        <span class="alarm-state-dot" id="hud-alarm-dot">OFF</span>
       </button>
     </div>
 
-    <nav class="main-nav" aria-label="Primary Navigation">
-      <button type="button" class="nav-pill is-active" data-nav="home">Home</button>
-      <button type="button" class="nav-pill" data-nav="alarm">Alarm</button>
-      <button type="button" class="nav-pill" data-nav="collection">
-        Collection
-        <span class="nav-count" id="nav-collection-count">0</span>
+    <div class="hud-actions">
+      <button type="button" class="hud-action-btn primary is-hidden" id="btn-back-room">
+        ← Back to Room
       </button>
-      <button type="button" class="nav-pill" data-nav="journal">Journal</button>
-      <button type="button" class="nav-pill" data-nav="bedtime">Bedtime</button>
-      <button type="button" class="nav-pill icon-only" data-nav="settings" aria-label="Settings" title="Settings">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-          <circle cx="12" cy="12" r="3"></circle>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-        </svg>
+      <button type="button" class="hud-action-btn" id="btn-test-alarm" title="Ring alarm to test blanket drag">
+        Ring Test
       </button>
-    </nav>
+      <button type="button" class="hud-action-btn" id="btn-toggle-night" title="Toggle Night Mode">
+        Night
+      </button>
+      <button type="button" class="hud-action-btn" id="btn-toggle-tick" title="Toggle clock ticking sound">
+        Tick: On
+      </button>
+      <button type="button" class="hud-action-btn" id="btn-open-customize" title="Customize bedroom">
+        Customize
+      </button>
+      <button type="button" class="hud-action-btn icon-btn" id="btn-open-intro" aria-label="Show instructions" title="How to use">
+        ?
+      </button>
+    </div>
   </header>
 
-  <!-- Main Photorealistic 3D Bedroom Canvas & Minimal HUD Overlays -->
+  <!-- 3D Interactive Bedroom Canvas -->
   <main id="bedroom-stage" class="bedroom-stage">
-    <canvas id="bedroom-canvas" aria-label="Interactive 3D Bedroom Visualization"></canvas>
+    <canvas id="bedroom-canvas" aria-label="Shin Nohara's Alarm Interactive 3D Bedroom"></canvas>
 
-    <!-- Subtle Object Hover Prompt -->
+    <!-- Subtle Contextual Hover Hint -->
     <div class="hover-hint-pill" id="hover-hint-pill" aria-hidden="true"></div>
 
-    <!-- Pillow Whisper Toast -->
-    <div class="pillow-whisper" id="pillow-whisper" role="status" aria-live="polite"></div>
+    <!-- Subtle Toast for Shiro / Drawers / Celebration Feedback -->
+    <div class="room-toast" id="room-toast" role="status" aria-live="polite"></div>
 
-    <!-- Bottom Left Quick Atmosphere & Weather Controls -->
-    <div class="room-quick-bar" aria-label="Atmosphere quick controls">
-      <button type="button" class="quick-pill" id="btn-toggle-night">
-        <span class="quick-icon">☾</span>
-        <span id="label-night-btn">Night Mode</span>
-      </button>
-      <button type="button" class="quick-pill" id="btn-preview-sunrise">
-        <span class="quick-icon">☼</span>
-        <span>Preview Sunrise</span>
-      </button>
-      <button type="button" class="quick-pill" id="btn-test-alarm">
-        <span class="quick-icon">⏰</span>
-        <span>Ring Alarm</span>
-      </button>
-
-      <div class="weather-bar" role="group" aria-label="Outdoor weather">
-        <button type="button" class="weather-chip is-active" data-weather-pick="sunny" title="Sunny">☀ Sunny</button>
-        <button type="button" class="weather-chip" data-weather-pick="cloudy" title="Cloudy">☁ Cloudy</button>
-        <button type="button" class="weather-chip" data-weather-pick="rainy" title="Rainy">☂ Rainy</button>
-        <button type="button" class="weather-chip" data-weather-pick="snowy" title="Snowy">❄ Snowy</button>
-      </div>
+    <!-- Subtle Good Morning Wake-up Celebration Badge -->
+    <div class="celebration-banner is-hidden" id="celebration-banner" role="status" aria-live="polite">
+      <span class="celebration-kicker">GOOD MORNING!</span>
+      <span class="celebration-sub">You actually got out of bed!</span>
     </div>
 
-    <!-- Bottom Right Camera View Presets (Orbit + Zoom always enabled) -->
-    <div class="camera-preset-bar" role="group" aria-label="3D Camera Views">
-      <span class="camera-hint">Drag to orbit · Scroll to zoom</span>
-      <div class="camera-pills">
-        <button type="button" class="cam-pill is-active" data-cam-preset="room">Room</button>
-        <button type="button" class="cam-pill" data-cam-preset="bed">Bed</button>
-        <button type="button" class="cam-pill" data-cam-preset="clock">Clock</button>
-        <button type="button" class="cam-pill" data-cam-preset="window">Window</button>
-      </div>
-    </div>
-
-    <!-- Sunrise Preview Mini HUD -->
-    <div class="sunrise-preview-bar is-hidden" id="sunrise-preview-bar" aria-live="polite">
-      <div class="preview-meta">
-        <span class="preview-tag">SUNRISE PREVIEW</span>
-        <strong id="preview-stage-label">15 min before alarm · Night Navy</strong>
-      </div>
-      <input
-        type="range"
-        id="sunrise-scrubber"
-        min="0"
-        max="100"
-        value="0"
-        aria-label="Scrub sunrise timeline"
-      />
-      <div class="preview-actions">
-        <button type="button" class="mini-btn" id="btn-preview-playpause">Pause</button>
-        <button type="button" class="mini-btn ghost" id="btn-preview-exit">Exit</button>
-      </div>
-    </div>
-
-    <!-- Wake-Up Overlay (Active when alarm is ringing or snoozed) -->
+    <!-- Wake-Up / Snooze Overlay (Must drag 3D blanket downward — even during Snooze!) -->
     <div class="wakeup-overlay is-hidden" id="wakeup-overlay" aria-live="assertive">
       <div class="wakeup-banner">
-        <span class="wakeup-personality-tag" id="wakeup-personality-tag">GENTLE WAKE UP</span>
-        <h1 class="wakeup-headline" id="wakeup-headline">WAKE UP!</h1>
-        <p class="wakeup-subtext" id="wakeup-subtext">Drag the 3D striped blanket downward to greet the morning.</p>
+        <span class="wakeup-state-tag" id="wakeup-state-tag">ALARM RINGING</span>
+        <h1 class="wakeup-headline" id="wakeup-headline">WAKE UP</h1>
+        <p class="wakeup-subtext" id="wakeup-subtext">Drag the blanket downward to turn off the alarm.</p>
 
         <div class="wakeup-controls">
           <button type="button" class="btn-snooze" id="btn-snooze">
             Snooze 5 min
             <span class="snooze-badge" id="snooze-count-badge">0</span>
           </button>
-          <button type="button" class="btn-accessible-wake" id="btn-accessible-wake">
-            Pull Blanket (Dismiss)
-          </button>
         </div>
 
         <div class="snooze-countdown-pill is-hidden" id="snooze-countdown-pill">
-          Snoozed · Ringing again in <strong id="snooze-countdown-timer">05:00</strong>
-          <button type="button" class="mini-link-btn" id="btn-dismiss-during-snooze">Wake up now</button>
+          Snoozed (<span id="snooze-count-inline">1</span>) · Ringing again in <strong id="snooze-countdown-timer">05:00</strong> · Drag blanket to wake up now
         </div>
-      </div>
-    </div>
-
-    <!-- Floating Daily Morning Message & Reward Toast -->
-    <div class="morning-message-card is-hidden" id="morning-message-card" role="dialog" aria-label="Morning Greeting">
-      <button type="button" class="card-close-x" id="btn-close-morning-msg" aria-label="Close message">×</button>
-      <span class="card-eyebrow" id="morning-card-eyebrow">GOOD MORNING!</span>
-      <p class="morning-quote" id="morning-quote">“A new morning, a new little beginning.”</p>
-      <div class="morning-unlocked-chip is-hidden" id="morning-unlocked-chip">
-        <span class="unlocked-spark">✦</span>
-        <span>Unlocked Card: <strong id="unlocked-card-name">Pink Sunrise</strong></span>
-      </div>
-      <div class="morning-card-actions">
-        <button type="button" class="pill-btn primary" id="btn-open-journal-from-morning">Write in Journal</button>
-        <button type="button" class="pill-btn" id="btn-view-collection-from-morning">View Card</button>
       </div>
     </div>
   </main>
 
-  <!-- Slide-Over Editorial Drawers -->
+  <!-- Introduction Pop-up with Connected Two-Handed Waving Shin & Clear Heading (Always shown on load) -->
+  <div class="modal-backdrop" id="intro-backdrop">
+    <div class="intro-modal" id="intro-modal" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+      <div class="shin-intro-stage" aria-hidden="true">
+        <svg class="shin-peek-svg" viewBox="0 0 260 156" xmlns="http://www.w3.org/2000/svg">
+          <!-- Left Resting Arm & Single Left Hand (connected smoothly to left shoulder at x=166, y=114) -->
+          <g class="shin-left-arm">
+            <path d="M162 114 Q188 124 182 144" fill="none" stroke="#e03c32" stroke-width="20" stroke-linecap="round" />
+            <circle cx="180" cy="145" r="11" fill="#f6d2b6" stroke="#2c2420" stroke-width="2.4" />
+          </g>
+          <!-- Right Waving Arm & Single Right Hand (pivots strictly from shoulder socket cx=92, cy=114) -->
+          <g class="shin-wave-arm">
+            <path d="M96 114 Q62 98 46 58" fill="none" stroke="#e03c32" stroke-width="20" stroke-linecap="round" />
+            <circle cx="44" cy="52" r="12" fill="#f6d2b6" stroke="#2c2420" stroke-width="2.4" />
+          </g>
+          <!-- Red Shirt Torso -->
+          <path d="M84 152 C82 114 96 100 130 100 C164 100 178 114 176 152 Z" fill="#e03c32" stroke="#2c2420" stroke-width="2.6" />
+          <!-- Left & Right Anime Ears -->
+          <ellipse cx="78" cy="68" rx="11" ry="15" fill="#f6d2b6" stroke="#2c2420" stroke-width="2.6" />
+          <!-- Iconic Asymmetric Potato-Cheek Head -->
+          <path d="M82 56 C80 26 102 12 134 14 C164 16 176 34 174 60 C188 70 186 92 164 98 C148 103 102 103 88 90 C81 82 82 68 82 56 Z" fill="#f6d2b6" stroke="#2c2420" stroke-width="2.8" />
+          <!-- Smooth Buzz-Cut Black Hair -->
+          <path d="M83 50 C85 22 108 10 138 13 C163 16 173 31 173 47 C157 35 140 33 123 35 C106 37 92 41 83 50 Z" fill="#1e1c1e" />
+          <!-- Signature Thick Caterpillar Eyebrows + Eyelid Curves -->
+          <path d="M94 42 Q108 32 122 41" fill="none" stroke="#1e1c1e" stroke-width="7.5" stroke-linecap="round" />
+          <path d="M132 40 Q147 31 160 41" fill="none" stroke="#1e1c1e" stroke-width="7.5" stroke-linecap="round" />
+          <!-- Sparkling Round Eyes -->
+          <circle cx="109" cy="58" r="10.5" fill="#1e1c1e" />
+          <circle cx="111" cy="56" r="3.8" fill="#ffffff" />
+          <circle cx="146" cy="58" r="10.5" fill="#1e1c1e" />
+          <circle cx="148" cy="56" r="3.8" fill="#ffffff" />
+          <!-- Rosy Cheeks & Playful Mouth -->
+          <ellipse cx="99" cy="74" rx="8" ry="4.5" fill="#f49b94" opacity="0.65" />
+          <ellipse cx="164" cy="78" rx="9" ry="5" fill="#f49b94" opacity="0.65" />
+          <ellipse cx="143" cy="83" rx="10.5" ry="8.5" fill="#b83834" stroke="#2c2420" stroke-width="2.2" />
+        </svg>
+        <div class="shin-peek-bubble">Good Morning! Let’s Set Your Alarm!</div>
+      </div>
+      <span class="drawer-kicker">WELCOME TO</span>
+      <h2 id="intro-title">Shin Nohara’s Alarm</h2>
+      <p class="intro-lead">Set your Action Kamen alarm, explore Shin’s bedroom, and watch out for Mom when things get noisy or messy.</p>
+      <ul class="intro-list">
+        <li><strong>Next step — Action Kamen Clock:</strong> closing this card zooms straight into the clock so you can set your alarm.</li>
+        <li><strong>Drag the blanket downward</strong> when ringing (or during Snooze) to stop the alarm and celebrate with Misae & Shin.</li>
+        <li><strong>Double-click Shiro</strong> to call him out & make him follow your cursor, or double-click again to tuck him back to sleep.</li>
+        <li><strong>Open drawers, door & Toy Box:</strong> read <em>Shin’s Journal</em> inside the upper drawer, or spill & clean up the Toy Box!</li>
+      </ul>
+      <button type="button" class="pill-btn primary intro-cta" id="btn-enter-bedroom">Enter Bedroom & Set Clock</button>
+    </div>
+  </div>
+
+  <!-- Drawer Backdrop -->
   <div class="drawer-backdrop is-hidden" id="drawer-backdrop"></div>
 
-  <!-- 1. ALARM SETTINGS PANEL -->
+  <!-- 1. ALARM SETTINGS DRAWER (12-Hour AM/PM Only + 4 Provided MP3s + Visible X Close Button) -->
   <section class="editorial-drawer is-hidden" id="panel-alarm" role="dialog" aria-modal="true" aria-labelledby="title-alarm">
     <div class="drawer-header">
       <div>
-        <span class="drawer-kicker">ALARM CLOCK</span>
-        <h2 id="title-alarm">Wake-Up Ritual</h2>
+        <span class="drawer-kicker">ACTION KAMEN CLOCK</span>
+        <h2 id="title-alarm">Set Alarm</h2>
       </div>
-      <button type="button" class="drawer-close" data-close-drawer aria-label="Close Alarm Settings">×</button>
+      <div class="alarm-header-actions">
+        <span class="alarm-status-chip" id="alarm-status-chip">Inactive</span>
+        <button type="button" class="drawer-close" id="btn-close-alarm-panel" aria-label="Close Clock Settings">×</button>
+      </div>
     </div>
 
     <div class="drawer-body">
@@ -199,11 +182,13 @@
             <input type="number" id="alarm-minute" min="0" max="59" value="30" aria-label="Alarm minute" />
             <button type="button" class="step-btn" data-step="min-down" aria-label="Decrease minute">▼</button>
           </div>
-          <div class="ampm-toggle" role="group" aria-label="AM or PM">
+          <div class="ampm-toggle" id="ampm-toggle-group" role="group" aria-label="AM or PM">
             <button type="button" class="ampm-btn is-active" data-ampm="AM">AM</button>
             <button type="button" class="ampm-btn" data-ampm="PM">PM</button>
           </div>
         </div>
+
+        <div class="scheduled-readout" id="scheduled-readout">Next alarm: Off</div>
 
         <label class="switch-row">
           <span>Alarm Active</span>
@@ -213,220 +198,237 @@
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="alarm-label">Alarm Label</label>
-        <input type="text" id="alarm-label" class="text-input" maxlength="32" placeholder="Slow Sunday, Studio Morning..." />
-      </div>
-
-      <div class="field-group">
         <span class="field-label">Repeat Days</span>
         <div class="days-row" id="alarm-days">
-          <button type="button" class="day-chip" data-day="0">Sun</button>
-          <button type="button" class="day-chip is-active" data-day="1">Mon</button>
-          <button type="button" class="day-chip is-active" data-day="2">Tue</button>
-          <button type="button" class="day-chip is-active" data-day="3">Wed</button>
-          <button type="button" class="day-chip is-active" data-day="4">Thu</button>
-          <button type="button" class="day-chip is-active" data-day="5">Fri</button>
-          <button type="button" class="day-chip" data-day="6">Sat</button>
+          <button type="button" class="day-chip" data-day="0">SUN</button>
+          <button type="button" class="day-chip is-active" data-day="1">MON</button>
+          <button type="button" class="day-chip is-active" data-day="2">TUE</button>
+          <button type="button" class="day-chip is-active" data-day="3">WED</button>
+          <button type="button" class="day-chip is-active" data-day="4">THU</button>
+          <button type="button" class="day-chip is-active" data-day="5">FRI</button>
+          <button type="button" class="day-chip" data-day="6">SAT</button>
         </div>
       </div>
 
       <div class="field-group">
         <span class="field-label">Alarm Sound</span>
         <div class="sound-grid" id="alarm-sounds">
-          <button type="button" class="choice-card is-active" data-sound="chimes">
-            <strong>Morning Chimes</strong>
-            <span>Airy glass bells</span>
+          <button type="button" class="choice-card is-active" data-sound="ora_ninkimono">
+            <strong>Ora wa Ninkimono</strong>
           </button>
-          <button type="button" class="choice-card" data-sound="harp">
-            <strong>Warm Harp</strong>
-            <span>Soft plucked strings</span>
+          <button type="button" class="choice-card" data-sound="kimi_100">
+            <strong>Kimi ni 100%</strong>
           </button>
-          <button type="button" class="choice-card" data-sound="birdsong">
-            <strong>Sunlit Birdsong</strong>
-            <span>Gentle dawn flutes</span>
+          <button type="button" class="choice-card" data-sound="dame_dame">
+            <strong>Dame Dame no Uta</strong>
           </button>
-          <button type="button" class="choice-card" data-sound="bell">
-            <strong>Crisp Bell Pulse</strong>
-            <span>Classic brass clarity</span>
+          <button type="button" class="choice-card" data-sound="doubutsuen">
+            <strong>Doubutsuen wa Taihen da</strong>
           </button>
         </div>
       </div>
 
       <div class="field-group">
-        <span class="field-label">Wake-up Personality</span>
-        <div class="personality-grid" id="alarm-personalities">
-          <button type="button" class="personality-card" data-personality="early_bird">
-            <span class="p-badge">EARLY BIRD</span>
-            <p>Bright, energetic, and cheerful morning light & upbeat melody.</p>
-          </button>
-          <button type="button" class="personality-card" data-personality="slow_morning">
-            <span class="p-badge">SLOW MORNING</span>
-            <p>A relaxed, unhurried blush sunrise with dreamy chimes.</p>
-          </button>
-          <button type="button" class="personality-card is-active" data-personality="gentle_wake">
-            <span class="p-badge">GENTLE WAKE UP</span>
-            <p>Soft amber glow and warm gradually blooming sound.</p>
-          </button>
-          <button type="button" class="personality-card" data-personality="no_excuses">
-            <span class="p-badge">NO EXCUSES</span>
-            <p>Crisp daylight, bolder chimes, and a longer blanket pull.</p>
-          </button>
-        </div>
+        <label class="field-label" for="setting-volume">Volume (<span id="volume-pct">80%</span>)</label>
+        <input type="range" id="setting-volume" min="10" max="100" value="80" />
       </div>
 
       <div class="drawer-footer-actions">
-        <button type="button" class="pill-btn primary" id="btn-save-enter-night">Save & Enter Night Mode</button>
-        <button type="button" class="pill-btn" id="btn-drawer-preview-sunrise">Preview Sunrise</button>
+        <button type="button" class="pill-btn primary" id="btn-return-from-alarm">Return to Bedroom</button>
       </div>
     </div>
   </section>
 
-  <!-- 2. MORNING COLLECTION SCRAPBOOK -->
-  <section class="editorial-drawer wide is-hidden" id="panel-collection" role="dialog" aria-modal="true" aria-labelledby="title-collection">
+  <!-- 2. BEDROOM CUSTOMIZATION DRAWER -->
+  <section class="editorial-drawer is-hidden" id="panel-customize" role="dialog" aria-modal="true" aria-labelledby="title-customize">
     <div class="drawer-header">
       <div>
-        <span class="drawer-kicker">SCRAPBOOK</span>
-        <h2 id="title-collection">Morning Collection</h2>
+        <span class="drawer-kicker">PERSONALIZE</span>
+        <h2 id="title-customize">Customize Bedroom</h2>
       </div>
-      <button type="button" class="drawer-close" data-close-drawer aria-label="Close Collection">×</button>
+      <button type="button" class="drawer-close" data-close-drawer aria-label="Close Customize">×</button>
     </div>
+
     <div class="drawer-body">
-      <p class="drawer-intro">Wake up and pull away the 3D duvet blanket to collect one unique pastel morning card each day.</p>
-      <div class="collection-stats" id="collection-stats"></div>
-      <div class="collection-grid" id="collection-grid"></div>
-    </div>
-  </section>
-
-  <!-- 3. MORNING JOURNAL -->
-  <section class="editorial-drawer is-hidden" id="panel-journal" role="dialog" aria-modal="true" aria-labelledby="title-journal">
-    <div class="drawer-header">
-      <div>
-        <span class="drawer-kicker">REFLECTION</span>
-        <h2 id="title-journal">Morning Journal</h2>
-      </div>
-      <button type="button" class="drawer-close" data-close-drawer aria-label="Close Journal">×</button>
-    </div>
-    <div class="drawer-body">
-      <form id="journal-form" class="journal-form">
-        <span class="field-label">How did you wake up feeling?</span>
-        <div class="mood-row" id="journal-moods">
-          <button type="button" class="mood-chip is-active" data-mood="happy">☀ Happy</button>
-          <button type="button" class="mood-chip" data-mood="sleepy">☁ Sleepy</button>
-          <button type="button" class="mood-chip" data-mood="exhausted">☾ Exhausted</button>
-          <button type="button" class="mood-chip" data-mood="excited">✦ Excited</button>
-          <button type="button" class="mood-chip" data-mood="neutral">○ Neutral</button>
-        </div>
-
-        <label class="field-label" for="journal-note">Morning Note</label>
-        <textarea id="journal-note" class="text-area" rows="3" maxlength="240" placeholder="A quiet thought, dream fragment, or plan for today..."></textarea>
-
-        <button type="submit" class="pill-btn primary">Save Entry</button>
-      </form>
-
-      <div class="journal-history-head">
-        <span class="field-label">Previous Mornings</span>
-        <span class="journal-month-label" id="journal-month-label">November 2026</span>
-      </div>
-      <div class="journal-calendar-strip" id="journal-calendar-strip"></div>
-      <div class="journal-entries" id="journal-entries"></div>
-    </div>
-  </section>
-
-  <!-- 4. BEDTIME MODE -->
-  <section class="editorial-drawer is-hidden" id="panel-bedtime" role="dialog" aria-modal="true" aria-labelledby="title-bedtime">
-    <div class="drawer-header">
-      <div>
-        <span class="drawer-kicker">WIND DOWN</span>
-        <h2 id="title-bedtime">Bedtime Mode</h2>
-      </div>
-      <button type="button" class="drawer-close" data-close-drawer aria-label="Close Bedtime Mode">×</button>
-    </div>
-    <div class="drawer-body">
-      <div class="bedtime-preview-box">
-        <span class="field-label">Tomorrow’s Alarm</span>
-        <div class="bedtime-alarm-readout">
-          <strong id="bedtime-alarm-time">7:30 AM</strong>
-          <span id="bedtime-alarm-meta">Gentle Wake Up · Active</span>
-        </div>
-      </div>
-
       <div class="field-group">
-        <span class="field-label">Relaxing Background Sound</span>
-        <div class="sound-grid" id="bedtime-sounds">
-          <button type="button" class="choice-card" data-ambient="off">
-            <strong>Silence</strong>
-            <span>Quiet bedroom</span>
+        <span class="field-label">Bed Design</span>
+        <div class="sound-grid" id="custom-bed-designs">
+          <button type="button" class="choice-card" data-bed-design="triangles">
+            <strong>Blue Triangles</strong>
           </button>
-          <button type="button" class="choice-card" data-ambient="rain">
-            <strong>Rain on Glass</strong>
-            <span>Soft steady rainfall</span>
-          </button>
-          <button type="button" class="choice-card" data-ambient="brown">
-            <strong>Warm Static</strong>
-            <span>Deep cozy brown noise</span>
-          </button>
-          <button type="button" class="choice-card" data-ambient="night">
-            <strong>Night Breeze</strong>
-            <span>Gentle wind & hush</span>
+          <button type="button" class="choice-card" data-bed-design="cow">
+            <strong>Cow Print</strong>
           </button>
         </div>
       </div>
 
       <div class="field-group">
-        <span class="field-label">Sleep Timer</span>
-        <div class="timer-chips" id="sleep-timer-chips">
-          <button type="button" class="day-chip" data-minutes="15">15m</button>
-          <button type="button" class="day-chip" data-minutes="30">30m</button>
-          <button type="button" class="day-chip" data-minutes="45">45m</button>
-          <button type="button" class="day-chip" data-minutes="60">60m</button>
-          <button type="button" class="day-chip" data-minutes="0">Off</button>
-        </div>
-        <div class="sleep-timer-status" id="sleep-timer-status">No timer running</div>
+        <span class="field-label">Wallpaper Color</span>
+        <div class="swatch-row" id="swatch-wallpaper"></div>
+      </div>
+
+      <div class="field-group">
+        <span class="field-label">Blanket Color</span>
+        <div class="swatch-row" id="swatch-blanket"></div>
+      </div>
+
+      <div class="field-group">
+        <span class="field-label">Curtain Color</span>
+        <div class="swatch-row" id="swatch-curtain"></div>
       </div>
 
       <div class="drawer-footer-actions">
-        <button type="button" class="pill-btn primary" id="btn-start-bedtime">Dim Lights & Start Bedtime</button>
-        <button type="button" class="pill-btn" id="btn-stop-bedtime">Wake Room</button>
+        <button type="button" class="pill-btn" id="btn-reset-custom">Reset to Default</button>
+        <button type="button" class="pill-btn primary" data-close-drawer>Done</button>
       </div>
     </div>
   </section>
 
-  <!-- 5. SETTINGS -->
-  <section class="editorial-drawer is-hidden" id="panel-settings" role="dialog" aria-modal="true" aria-labelledby="title-settings">
+  <!-- 3. WINDOW WEATHER & ENVIRONMENTAL SOUND POPOVER -->
+  <section class="editorial-drawer compact is-hidden" id="panel-window" role="dialog" aria-modal="true" aria-labelledby="title-window">
     <div class="drawer-header">
       <div>
-        <span class="drawer-kicker">PREFERENCES</span>
-        <h2 id="title-settings">Bedroom Settings</h2>
+        <span class="drawer-kicker">WINDOW</span>
+        <h2 id="title-window">Weather & Sound</h2>
       </div>
-      <button type="button" class="drawer-close" data-close-drawer aria-label="Close Settings">×</button>
+      <button type="button" class="drawer-close" id="btn-close-window-panel" aria-label="Return to Room">×</button>
     </div>
+
     <div class="drawer-body">
+      <div class="field-group">
+        <span class="field-label">Outside Weather</span>
+        <div class="sound-grid" id="window-weather-grid">
+          <button type="button" class="choice-card" data-weather-pick="sunny"><strong>Sunny</strong></button>
+          <button type="button" class="choice-card" data-weather-pick="cloudy"><strong>Cloudy</strong></button>
+          <button type="button" class="choice-card" data-weather-pick="rainy"><strong>Rainy</strong></button>
+          <button type="button" class="choice-card" data-weather-pick="snowy"><strong>Snowy</strong></button>
+        </div>
+      </div>
+
       <label class="switch-row">
-        <span>24-Hour Digital Display</span>
-        <input type="checkbox" id="setting-24h" />
+        <span>Curtains Open</span>
+        <input type="checkbox" id="toggle-curtains" checked />
+        <span class="switch-track"></span>
+      </label>
+
+      <label class="switch-row">
+        <span>Environmental Sound</span>
+        <input type="checkbox" id="toggle-env-sound" />
         <span class="switch-track"></span>
       </label>
 
       <div class="field-group">
-        <label class="field-label" for="setting-volume">Master Volume (<span id="volume-pct">70%</span>)</label>
-        <input type="range" id="setting-volume" min="0" max="100" value="70" />
+        <span class="field-label">Ambience Type</span>
+        <div class="sound-grid" id="env-sound-mode">
+          <button type="button" class="choice-card is-active" data-env-mode="weather"><strong>Weather Match</strong></button>
+          <button type="button" class="choice-card" data-env-mode="whitenoise"><strong>White Noise</strong></button>
+        </div>
       </div>
-
-      <div class="field-group">
-        <button type="button" class="pill-btn" id="btn-test-sound-audio">Test Alarm Sound</button>
-      </div>
-
-      <p class="settings-note">
-        Note: Drag anywhere to orbit the 3D bedroom, scroll to zoom, and click the alarm clock, lamp, curtains, pillows, or blanket directly in 3D space. Alarms ring while this webpage stays open and active.
-      </p>
 
       <div class="drawer-footer-actions">
-        <button type="button" class="pill-btn danger" id="btn-reset-data">Reset Saved Data</button>
+        <button type="button" class="pill-btn primary" id="btn-return-from-window">Return to Bedroom</button>
       </div>
     </div>
   </section>
 
-  <!-- Core App Scripts -->
+  <!-- 4. UPPER DRAWER NOTE POPOVER -->
+  <section class="editorial-drawer compact is-hidden" id="panel-drawer-note" role="dialog" aria-modal="true" aria-labelledby="title-drawer-note">
+    <div class="drawer-header">
+      <div>
+        <span class="drawer-kicker">UPPER DRAWER</span>
+        <h2 id="title-drawer-note">Morning Note</h2>
+      </div>
+      <button type="button" class="drawer-close" id="btn-close-drawer-note" aria-label="Close Drawer">×</button>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-note-card">
+        <p class="drawer-note-text">“Drink a glass of warm water, open the curtains, and double-click Shiro under the bed.”</p>
+        <span class="drawer-note-meta">Tucked neatly inside your upper drawer beside Shin’s Journal</span>
+      </div>
+      <div class="drawer-footer-actions">
+        <button type="button" class="pill-btn" id="btn-open-journal-from-note">Open Shin’s Journal</button>
+        <button type="button" class="pill-btn" id="btn-toggle-drawer-open">Close Drawer</button>
+        <button type="button" class="pill-btn primary" id="btn-return-from-drawer">Return to Bedroom</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4B. SHIN'S JOURNAL NOTEBOOK DRAWER (Auto-Saved to localStorage) -->
+  <section class="editorial-drawer is-hidden" id="panel-journal" role="dialog" aria-modal="true" aria-labelledby="title-journal">
+    <div class="drawer-header journal-header">
+      <div>
+        <span class="drawer-kicker">UPPER DRAWER NOTEBOOK</span>
+        <h2 id="title-journal">Shin’s Journal</h2>
+      </div>
+      <button type="button" class="drawer-close" id="btn-close-journal-panel" aria-label="Close Shin's Journal">×</button>
+    </div>
+    <div class="drawer-body journal-body">
+      <div class="journal-spiral-bar" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+
+      <form class="journal-composer" id="journal-composer">
+        <input type="text" id="journal-new-title" class="journal-input-title" placeholder="Note title or reminder…" maxlength="80" />
+        <textarea id="journal-new-body" class="journal-input-body" rows="3" placeholder="Write a thought, morning plan, or note from Shin…"></textarea>
+        <div class="journal-composer-footer">
+          <label class="journal-reminder-toggle">
+            <input type="checkbox" id="journal-new-reminder" />
+            <span>Mark as reminder</span>
+          </label>
+          <button type="submit" class="pill-btn primary" id="btn-add-journal">+ Add Entry</button>
+        </div>
+      </form>
+
+      <div class="journal-saved-hint">Changes save automatically to your browser.</div>
+      <div class="journal-entries-list" id="journal-entries-list"></div>
+
+      <div class="drawer-footer-actions">
+        <button type="button" class="pill-btn primary" id="btn-return-from-journal">Return to Bedroom</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. LOWER DRAWER BELONGINGS POPOVER -->
+  <section class="editorial-drawer compact is-hidden" id="panel-lower-drawer" role="dialog" aria-modal="true" aria-labelledby="title-lower-drawer">
+    <div class="drawer-header">
+      <div>
+        <span class="drawer-kicker">LOWER DRAWER</span>
+        <h2 id="title-lower-drawer">Personal Treasures</h2>
+      </div>
+      <button type="button" class="drawer-close" id="btn-close-lower-drawer" aria-label="Close Lower Drawer">×</button>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-note-card">
+        <p class="drawer-note-text">A neatly folded sky-blue handkerchief, Shin-chan’s favorite Action Kamen comic, and a yellow toy block.</p>
+        <span class="drawer-note-meta">Click the lower drawer again anytime to tuck it shut</span>
+      </div>
+      <div class="drawer-footer-actions">
+        <button type="button" class="pill-btn primary" id="btn-return-from-lower-drawer">Return to Bedroom</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. WALL ART SURPRISE POPOVER -->
+  <section class="editorial-drawer compact is-hidden" id="panel-wall-art" role="dialog" aria-modal="true" aria-labelledby="title-wall-art">
+    <div class="drawer-header">
+      <div>
+        <span class="drawer-kicker">WALL ART</span>
+        <h2 id="title-wall-art">Secret Sketch!</h2>
+      </div>
+      <button type="button" class="drawer-close" id="btn-close-wall-art" aria-label="Return to Room">×</button>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-note-card">
+        <p class="drawer-note-text">Behind the double-fish painting, you spotted Shin-chan and Shiro’s secret “ACTION BEAM!!” crayon doodle.</p>
+        <span class="drawer-note-meta">Hung right above the bed</span>
+      </div>
+      <div class="drawer-footer-actions">
+        <button type="button" class="pill-btn primary" id="btn-return-from-wall-art">Return to Bedroom</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Core Scripts -->
   <script src="js/storage.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/sunrise.js"></script>
@@ -434,7 +436,6 @@
   <script src="js/room.js"></script>
   <script src="js/panels.js"></script>
   <script src="js/app.js"></script>
-  <!-- Photorealistic Three.js 3D Engine -->
   <script type="module" src="js/three/boot3d.js"></script>
 </body>
 </html>

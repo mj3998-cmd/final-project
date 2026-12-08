@@ -1,34 +1,25 @@
 /* ==========================================================================
-   BEYOND THE ALARM — 3D Room Sync, HUD Clock, & Interactive Notifications
+   SHIN NOHARA'S ALARM — Room Sync, 12-Hour Clock, 4-State Alarm & Celebration
    ========================================================================== */
 
 window.BTA = window.BTA || {};
 
 BTA.Room = (() => {
-  let pillowToastTimer = null;
-  let lastPillowIndex = -1;
-  let flashCounter = 0;
+  let toastTimer = null;
+  let celebTimer = null;
 
-  function initAmbientDecor() {
-    // Handled natively in 3D via Three.js roomScene.js
-  }
-
-  function applyRoomState(state) {
-    const { room, alarm } = state;
-    document.body.setAttribute('data-curtains', room.curtainsOpen ? 'open' : 'closed');
-    document.body.setAttribute('data-lamp', room.lampOn ? 'on' : 'off');
-    document.body.setAttribute('data-weather', room.weather);
+  function applyRoomState(state, now = new Date()) {
+    const { room, customization } = state;
 
     const nightBtn = document.getElementById('btn-toggle-night');
-    const nightLabel = document.getElementById('label-night-btn');
-    if (room.nightMode) {
-      document.body.classList.add('state-night');
-      if (nightBtn) nightBtn.classList.add('is-active');
-      if (nightLabel) nightLabel.textContent = 'Daylight';
-    } else {
-      document.body.classList.remove('state-night');
-      if (nightBtn) nightBtn.classList.remove('is-active');
-      if (nightLabel) nightLabel.textContent = 'Night Mode';
+    if (nightBtn) {
+      nightBtn.classList.toggle('is-active', room.nightMode);
+      nightBtn.textContent = room.nightMode ? 'Day' : 'Night';
+    }
+
+    const tickBtn = document.getElementById('btn-toggle-tick');
+    if (tickBtn) {
+      tickBtn.textContent = state.settings.tickMuted ? 'Tick: Off' : 'Tick: On';
     }
 
     BTA.Sunrise.setContext({
@@ -36,37 +27,33 @@ BTA.Room = (() => {
       weather: room.weather,
       curtainsOpen: room.curtainsOpen,
       lampOn: room.lampOn,
-      personality: alarm.personality,
     });
+    BTA.Sunrise.applyNaturalTime(now, room.nightMode, room.weather);
 
-    if (!BTA.Sunrise.isPreviewRunning()) {
-      BTA.Sunrise.clearOverrides(room.nightMode, room.weather);
+    if (BTA.Room3D && customization) {
+      BTA.Room3D.applyCustomization(customization);
     }
-
-    document.querySelectorAll('[data-weather-pick]').forEach((chip) => {
-      chip.classList.toggle('is-active', chip.dataset.weatherPick === room.weather);
-    });
   }
 
-  function updateClockDisplays(now, state, isRinging = false) {
-    const { alarm, room, settings } = state;
+  function format12HourTime(alarm) {
+    const mStr = String(alarm.minute).padStart(2, '0');
+    return `${alarm.hour}:${mStr} ${alarm.ampm}`;
+  }
+
+  function updateClockDisplays(now, state, alarmStatus = 'inactive') {
+    const { alarm } = state;
 
     const hudTime = document.getElementById('hud-time');
     const hudPeriod = document.getElementById('hud-period');
     const hudDate = document.getElementById('hud-date');
 
     const h = now.getHours();
+    const h12 = h % 12 || 12;
     const m = String(now.getMinutes()).padStart(2, '0');
     const period = h >= 12 ? 'PM' : 'AM';
 
-    if (settings.use24h) {
-      if (hudTime) hudTime.textContent = `${String(h).padStart(2, '0')}:${m}`;
-      if (hudPeriod) hudPeriod.textContent = '24H';
-    } else {
-      const h12 = h % 12 || 12;
-      if (hudTime) hudTime.textContent = `${h12}:${m}`;
-      if (hudPeriod) hudPeriod.textContent = period;
-    }
+    if (hudTime) hudTime.textContent = `${h12}:${m}`;
+    if (hudPeriod) hudPeriod.textContent = period;
 
     if (hudDate) {
       hudDate.textContent = now.toLocaleDateString('en-US', {
@@ -76,51 +63,71 @@ BTA.Room = (() => {
       });
     }
 
+    const stateLabels = {
+      inactive: 'Inactive',
+      scheduled: 'Scheduled',
+      ringing: 'Ringing',
+      dismissed: 'Dismissed',
+    };
+    const stateLabel = stateLabels[alarmStatus] || 'Inactive';
+    const schedText = format12HourTime(alarm);
+
+    const hudStateEl = document.getElementById('hud-alarm-state');
     const hudAlarmText = document.getElementById('hud-alarm-text');
-    const hudAlarmDot = document.getElementById('hud-alarm-dot');
-    const alarmMinStr = String(alarm.minute).padStart(2, '0');
-    if (hudAlarmText) hudAlarmText.textContent = `${alarm.hour}:${alarmMinStr} ${alarm.ampm}`;
-    if (hudAlarmDot) {
-      hudAlarmDot.textContent = alarm.enabled ? 'ON' : 'OFF';
-      hudAlarmDot.classList.toggle('is-on', alarm.enabled);
+    const drawerChip = document.getElementById('alarm-status-chip');
+    const schedReadout = document.getElementById('scheduled-readout');
+
+    if (hudStateEl) {
+      hudStateEl.textContent = stateLabel;
+      hudStateEl.className = `alarm-state-dot is-${alarmStatus}`;
+    }
+    if (hudAlarmText) hudAlarmText.textContent = schedText;
+
+    if (drawerChip) {
+      drawerChip.textContent = stateLabel;
+      drawerChip.className = `alarm-status-chip is-${alarmStatus}`;
+    }
+    if (schedReadout) {
+      if (alarmStatus === 'ringing') schedReadout.textContent = `Ringing now (${schedText})`;
+      else if (alarmStatus === 'dismissed') schedReadout.textContent = `Dismissed (${schedText})`;
+      else if (alarm.enabled) schedReadout.textContent = `Scheduled for ${schedText}`;
+      else schedReadout.textContent = 'Next alarm: Off';
     }
 
-    // Update 3D Blender/GLB Alarm Clock LED screen
     if (BTA.Room3D) {
-      flashCounter += 1;
-      const flashDim = isRinging && flashCounter % 2 === 1;
-      if (room.nightMode && alarm.enabled) {
-        BTA.Room3D.setClockDisplay(`${alarm.hour}:${alarmMinStr}`, alarm.ampm, true, flashDim);
-      } else if (settings.use24h) {
-        BTA.Room3D.setClockDisplay(`${String(h).padStart(2, '0')}:${m}`, '', alarm.enabled, flashDim);
-      } else {
-        const h12 = h % 12 || 12;
-        BTA.Room3D.setClockDisplay(`${h12}:${m}`, period, alarm.enabled, flashDim);
-      }
+      BTA.Room3D.updateClockHands(now);
     }
   }
 
-  function showPillowWhisper() {
-    const whisperEl = document.getElementById('pillow-whisper');
-    if (!whisperEl) return;
+  function showToast(message, durationMs = 3400) {
+    const el = document.getElementById('room-toast');
+    if (!el) return;
+    el.textContent = message;
+    el.classList.add('is-visible');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => {
+      el.classList.remove('is-visible');
+    }, durationMs);
+  }
 
-    const list = BTA.Storage.PILLOW_MESSAGES;
-    let idx = Math.floor(Math.random() * list.length);
-    if (idx === lastPillowIndex) idx = (idx + 1) % list.length;
-    lastPillowIndex = idx;
-
-    whisperEl.textContent = list[idx];
-    whisperEl.classList.add('is-visible');
-    if (pillowToastTimer) clearTimeout(pillowToastTimer);
-    pillowToastTimer = window.setTimeout(() => {
-      whisperEl.classList.remove('is-visible');
-    }, 3400);
+  function showWakeCelebration() {
+    const banner = document.getElementById('celebration-banner');
+    if (banner) {
+      banner.classList.remove('is-hidden');
+      if (celebTimer) clearTimeout(celebTimer);
+      celebTimer = window.setTimeout(() => {
+        banner.classList.add('is-hidden');
+      }, 3800);
+    }
+    if (BTA.Room3D) {
+      BTA.Room3D.triggerWakeCelebration();
+    }
   }
 
   return {
-    initAmbientDecor,
     applyRoomState,
     updateClockDisplays,
-    showPillowWhisper,
+    showToast,
+    showWakeCelebration,
   };
 })();

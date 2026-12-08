@@ -1,11 +1,12 @@
 /* ==========================================================================
-   BEYOND THE ALARM — 3D Blanket State & Dismissal Controller
+   SHIN NOHARA'S ALARM — 3D Drag-Only Blanket Controller (Works in Ring & Snooze)
    ========================================================================== */
 
 window.BTA = window.BTA || {};
 
 BTA.Blanket = (() => {
   let ringingActive = false;
+  let snoozedActive = false;
   let snoozeLevel = 0;
   let dismissed = false;
   let onDismissCallback = null;
@@ -20,18 +21,25 @@ BTA.Blanket = (() => {
         pull,
         snoozeLevel,
         ringing: ringingActive,
+        snoozed: snoozedActive,
       });
     }
-  }
-
-  function setThreshold() {
-    // Threshold maintained for compatibility with Wake-up Personalities
   }
 
   function setRinging(active) {
     ringingActive = active;
     if (active) {
       dismissed = false;
+      snoozedActive = false;
+    }
+    sync3D(0);
+  }
+
+  function setSnoozed(active) {
+    snoozedActive = active;
+    if (active) {
+      dismissed = false;
+      ringingActive = false;
     }
     sync3D(0);
   }
@@ -45,13 +53,16 @@ BTA.Blanket = (() => {
     dismissed = false;
     snoozeLevel = 0;
     ringingActive = false;
+    snoozedActive = false;
     sync3D(0);
   }
 
+  // Triggered ONLY after downward blanket drag >= threshold during Ringing OR Snooze!
   function animateDismiss() {
-    if (dismissed) return;
+    if (dismissed || (!ringingActive && !snoozedActive)) return;
     dismissed = true;
     ringingActive = false;
+    snoozedActive = false;
     snoozeLevel = 0;
     sync3D(1.0);
     if (onDismissCallback) {
@@ -61,8 +72,8 @@ BTA.Blanket = (() => {
 
   return {
     init,
-    setThreshold,
     setRinging,
+    setSnoozed,
     setSnoozeLevel,
     reset,
     animateDismiss,
